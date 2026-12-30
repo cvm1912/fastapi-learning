@@ -58,7 +58,35 @@ class Student(BaseModel):
 def create_student(student: Student):
     return {"message": "Student created successfully", "student": student}
 
+# Student Request and response Model 
 
+class StudentRequest(BaseModel):
+    name:str = Field(min_length=3)
+    age:int = Field(gt=3, lt=20)
+    email:str = Field(pattern=r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$")
+    password: str = Field(min_length=6)
+    
+class StudentResponse(BaseModel):
+    name:str
+    age:int
+    email:str
 
+@app.post("/student", response_model=StudentResponse, status_code=201)
+def create_student(student: StudentRequest):
+    saved_student = {
+        "name": student.name,
+        "age": student.age,
+        "email": student.email,
+        "password": student.password 
+    }
+    return saved_student
 
+# Return a list of students with response model
 
+@app.get("/students", response_model=list[StudentResponse])
+def get_students():
+    students = [
+        {"name": "Alice", "age": 20, "email": "alice@example.com"},
+        {"name": "Bob", "age": 22, "email": "bob@example.com"}
+    ]
+    return students
